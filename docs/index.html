@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,569 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>Mpillow Dashboard </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font: 'Inter', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --disp: 'Space Grotesk', 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-color: var(--scroll) var(--bg); }
+  body { background: var(--bg); color: var(--text); font-family: var(--font);
+    -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-hi); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .ic { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
+
+  header { position: sticky; top: 0; z-index: 50; background: var(--header-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 13px 20px 12px; }
+  .hrow { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; max-width: 1440px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .mark { width: 31px; height: 31px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--fire1), var(--fire2));
+    box-shadow: 0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width: 17px; height: 17px; color: #fff; }
+  h1 { font-family: var(--disp); font-size: 16.5px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; line-height: 1.15; }
+  h1 small { display: block; color: var(--faint); font-family: var(--font); font-weight: 400;
+    font-size: 10.5px; letter-spacing: 0; }
+
+  .search { position: relative; }
+  .search > .ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--faint); width: 13.5px; pointer-events: none; }
+  input#fSearch { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px 8px 32px; font-size: 13px; font-family: var(--font);
+    width: 200px; transition: border-color .18s, background .18s; }
+  input#fSearch:hover { border-color: var(--border-hi); }
+  input#fSearch:focus { border-color: var(--accent); outline: none; }
+  input#fSearch::placeholder { color: var(--faint); }
+
+  select, .btn { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 11px; font-size: 13px; font-family: var(--font);
+    cursor: pointer; transition: border-color .18s, background .18s, color .18s;
+    display: inline-flex; align-items: center; gap: 6px; }
+  select:hover, .btn:hover { border-color: var(--border-hi); background: var(--card-hi); }
+  .btn:active { transform: scale(.97); }
+  .btn.on { border-color: var(--accent); color: var(--accent); background: rgba(94,161,255,.08); }
+
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; max-width: 1440px; margin: 12px auto 0; }
+  .trow { display: flex; align-items: flex-start; gap: 10px; max-width: 1440px; margin: 12px auto 0; }
+  .trow .tabs { flex: 1; margin: 0; }
+  .tab { display: inline-flex; align-items: center; gap: 7px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px; padding: 6.5px 14px;
+    font-size: 13px; color: var(--muted); cursor: pointer; user-select: none;
+    transition: border-color .18s, background .18s, color .18s, transform .18s; }
+  .tab:hover { border-color: var(--border-hi); color: var(--text); }
+  .tab .cnt { font-family: var(--disp); font-weight: 600; font-size: 11px;
+    background: var(--cnt-bg); padding: 1.5px 7.5px; border-radius: 99px;
+    font-variant-numeric: tabular-nums; }
+  .tab.on { color: var(--text);
+    background: linear-gradient(135deg, rgba(255,138,61,.15), rgba(255,77,109,.15));
+    border-color: rgba(255,120,90,.45); }
+  .tab.on .cnt { background: rgba(255,120,90,.25); }
+  body.dragging .tab.droppable { border-style: dashed; border-color: var(--accent); }
+  .tab.over { background: rgba(94,161,255,.22); color: var(--text); transform: scale(1.07); }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; max-width: 1440px; margin: 9px auto 0; align-items: center; }
+  .chips .lbl { font-size: 12px; color: var(--faint); margin-right: 2px; }
+  .chip2 { display: inline-flex; align-items: center; gap: 5.5px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4.5px 12px;
+    font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
+    transition: border-color .18s, color .18s, background .18s;
+    font-variant-numeric: tabular-nums; }
+  .chip2 .ic { width: 12.5px; height: 12.5px; }
+  .chip2:hover { border-color: var(--border-hi); color: var(--text); }
+  .chip2.on { border-color: rgba(240,163,63,.6); color: var(--orange); background: rgba(240,163,63,.08); }
+
+  main { max-width: 1440px; margin: 22px auto; padding: 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 18px; }
+
+  .card { position: relative; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .22s cubic-bezier(.2,.7,.3,1), border-color .22s, box-shadow .22s;
+    animation: fadeUp .45s cubic-bezier(.2,.7,.3,1) both; }
+  .card:hover { transform: translateY(-3px); border-color: var(--border-hi);
+    box-shadow: 0 12px 32px var(--shadow); }
+  .card.outlier::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--fire1), var(--fire2)); z-index: 2; }
+  .card[draggable] { cursor: grab; }
+  .card.lifting { opacity: .45; }
+  .card.saved { border-color: var(--green); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .embed { position: relative; width: 100%; aspect-ratio: 4/5; background: var(--embed); }
+  .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .embed .ph { position: absolute; inset: 0; display: grid; place-items: center;
+    background: linear-gradient(110deg, var(--shim-a) 8%, var(--shim-b) 18%, var(--shim-a) 33%);
+    background-size: 200% 100%; animation: shimmer 1.5s linear infinite; }
+  .embed .ph .ic { width: 30px; height: 30px; color: var(--ghost); stroke-width: 1.6; }
+  @keyframes shimmer { to { background-position-x: -200%; } }
+
+  .meta { padding: 13px 15px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .row1 { display: flex; align-items: center; gap: 7px; font-size: 13px; flex-wrap: wrap; }
+  .handle { color: var(--ghost); cursor: grab; display: inline-flex; }
+  .handle .ic { width: 13px; height: 13px; }
+  .who { font-weight: 600; color: var(--accent); text-decoration: none; }
+  .who:hover { text-decoration: underline; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500;
+    padding: 2.5px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .badge .ic { width: 10.5px; height: 10.5px; }
+  .badge.bnew { color: var(--pink); border-color: rgba(255,107,157,.45); background: rgba(255,107,157,.07); }
+  .badge.bhorse { color: var(--orange); border-color: rgba(240,163,63,.45); background: rgba(240,163,63,.07); }
+  .badge.bbait { color: var(--accent); border-color: rgba(94,161,255,.4); background: rgba(94,161,255,.07); }
+  .date { margin-left: auto; color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .nums { display: flex; gap: 6px; flex-wrap: wrap; }
+  .num { display: inline-flex; align-items: center; gap: 5px; background: var(--inset);
+    border: 1px solid var(--border); border-radius: 9px; padding: 5px 9px;
+    font-size: 11px; color: var(--muted); }
+  .num .ic { width: 11.5px; height: 11.5px; }
+  .num b { font-family: var(--disp); color: var(--text); font-size: 12.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums; }
+  .num.hot { border-color: rgba(255,122,77,.35); }
+  .num.hot .ic, .num.hot b { color: var(--hot); }
+  .num.x { border-color: rgba(240,163,63,.35); }
+  .num.x .ic, .num.x b { color: var(--orange); }
+  .num.er .ic, .num.er b { color: var(--green); }
+
+  .cap { color: var(--muted); font-size: 12.5px; line-height: 1.55; display: -webkit-box;
+    -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .cap.open { -webkit-line-clamp: unset; }
+  .cap b { color: var(--text); font-weight: 600; }
+  .ai { border-left: 2px solid var(--orange); background: rgba(240,163,63,.06);
+    padding: 8px 11px; border-radius: 0 10px 10px 0; font-size: 12px; line-height: 1.65;
+    color: var(--muted); }
+  .ai b { color: var(--orange); font-weight: 600; }
+  .mine { border-left: 2px solid var(--green); background: rgba(63,214,143,.06);
+    padding: 8px 11px; border-radius: 0 10px 10px 0; font-size: 12px; line-height: 1.65;
+    color: var(--muted); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+  .mine.open { -webkit-line-clamp: unset; }
+  .mine b { color: var(--green); font-weight: 600; }
+
+  .srow { display: flex; align-items: center; gap: 7px; }
+  .srow label { font-size: 12px; color: var(--faint); }
+  .status { flex: 1; padding: 6px 9px; font-size: 12.5px; }
+  .status.s未处理 { color: var(--muted); }
+  .status.s拍摄中 { color: var(--orange); border-color: rgba(240,163,63,.5); }
+  .status.s已处理 { color: var(--green); border-color: rgba(63,214,143,.5); }
+  .status.s跳过 { color: var(--red); border-color: rgba(255,92,92,.5); }
+  .abtn { display: inline-flex; align-items: center; gap: 5px; background: var(--inset);
+    color: var(--muted); border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px 10px; font-size: 11.5px; font-family: var(--font); cursor: pointer;
+    text-decoration: none; transition: color .18s, border-color .18s, transform .1s; }
+  .abtn .ic { width: 12px; height: 12px; }
+  .abtn:hover { color: var(--accent); border-color: rgba(94,161,255,.5); }
+  .abtn:active { transform: scale(.95); }
+
+  .more { text-align: center; margin: 28px 0 44px; }
+  .more button { background: var(--card); color: var(--accent); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 30px; font-size: 14px; font-family: var(--font);
+    cursor: pointer; transition: border-color .18s, background .18s; }
+  .more button:hover { border-color: var(--border-hi); background: var(--card-hi); }
+
+  .empty { color: var(--faint); text-align: center; padding: 70px 0; display: flex;
+    flex-direction: column; align-items: center; gap: 12px; font-size: 14px; }
+  .empty .ic { width: 34px; height: 34px; stroke-width: 1.5; color: var(--ghost); }
+
+  footer { color: var(--faint); font-size: 11px; text-align: center; padding: 22px; }
+
+  #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--card-hi); border: 1px solid var(--border-hi); border-radius: 11px;
+    padding: 11px 20px; font-size: 13px; display: none; z-index: 99; opacity: 0;
+    box-shadow: 0 12px 32px var(--shadow); transition: opacity .2s, transform .2s; }
+  #toast.show { display: block; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.5l7.1-.6z"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+  <symbol id="i-pct" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>Mpillow Dashboard <small id="updated"></small></h1>
+    </div>
+    <div class="search"><svg class="ic"><use href="#i-search"/></svg>
+      <input id="fSearch" placeholder="搜文案 / hashtag / 账号"></div>
+    <select id="fTracker"><option value="">全部 Tracker</option></select>
+    <select id="fComp"><option value="">全部 Competitor</option></select>
+    <select id="fSort">
+      <option value="x">按 爆款倍数 (vs 自家平均)</option>
+      <option value="score">按 Viral Score</option>
+      <option value="er">按 Engagement Rate</option>
+      <option value="comments">按 Comments</option>
+      <option value="likes">按 Likes</option>
+      <option value="date">按 最新日期</option>
+    </select>
+    <button class="btn" id="fVideo"><svg class="ic"><use href="#i-video"/></svg>只看视频</button>
+
+    <a class="btn" href="team.html" target="_top" title="工作台"><svg class="ic"><use href="#i-users"/></svg>工作台</a>
+  </div>
+  <div class="trow"><div class="tabs" id="tabs"></div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+  </div>
+  <div class="chips" id="presets"></div>
+  <div class="chips" id="trends"></div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none"><svg class="ic"><use href="#i-search"/></svg>没有符合条件的帖子</div>
+  <div class="more" id="moreWrap" style="display:none"><button id="moreBtn">载入更多</button></div>
+</main>
+<footer>数据来源 Supabase · 每周自动更新 · 状态更改即时同步全团队 · 视频由 Instagram 官方 embed 播放</footer>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "DgO6B8WEg8U", "tracker": "Mpillow Dashboard  竞对", "competitor": "uphealthhk", "caption": "We hope you’re enjoying discovering unexpected sides to the up!health team in this series ✌🏼\n\nNext in the spotlight is Wu @thisiswuhiuman , our clinical massage therapist! Swipe through to read more - we’re so sure you’ll learn at least one new fact about her 🤫", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 团队成员出场 → 专业背景介绍 → 互动引导\n为什么火: 通过专业人士背书建立信任感，拉近品牌与用户的距离\n改编角度: 拍摄Mpillow创始人Jess或睡眠顾问的专业测量日常，直击长期落枕人群的痛点", "my": "试过五个六个七个枕头还是没有一个合适吗？\n很多朋友以为，只要买个贵的或者随便换个牌子，落枕和颈痛的问题就能彻底解决。\n其实问题不在您，而在于合不合身。\n大多数枕头都是一个尺寸适合所有人，但您的脖子不是。\n第一个方法是选择根据您的肩膀、颈部和头部尺寸量身定制的方案，无论您仰睡还是侧睡，高度都恰到好处，让颈椎不再受压迫。\n第二个方法是体验模块化分层设计，需要时只换其中一层就行，不必整个枕头重新买，日常清洁也更加方便。\n第三个方法是到我们位于新民的展厅预约量身，每个 Mpillow 都经过测量和精细调整，直到您觉得舒适为止。\n以前您可能花了很多冤枉钱买到不合适的普通枕头，每天早上醒来脖子依然僵硬酸痛。\n现在您可以选择 Premium 从 340 新币起或者 Basic 从 170 新币起，享受量身定制的舒适睡眠体验。\n欢迎点击主页链接访问我们的网站预约量身，寻找真正适合您的那一款枕头。\n睡对枕头，一觉安稳。", "tags": "", "bait": false, "type": "Carousel", "likes": 158, "comments": 3, "er": 4.23, "followers": 3809, "date": "2026-11-27", "url": "https://www.instagram.com/p/DgO6B8WEg8U/", "video": false, "ratio": 0, "score": 4.38, "status": "未处理", "x": 1.5}, {"id": "Df4MEcFkj3M", "tracker": "Mpillow Dashboard  竞对", "competitor": "uphealthhk", "caption": "Next up for our team reintroductions - Dr. Erica @ericatse_chiro ! When she isn’t helping you move and feel your best in the treatment room, you’re most likely to bump into her in the gym or on the running track. \n\nWe bet there are still a couple of things you don’t know about her though…😎 Swipe through to get to know Dr. Erica a little better! 👉🏻", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 专家介绍 → 兴趣反差 → 互动引导\n为什么火: 通过专业人士的健康生活反差建立真实信任感与亲切度\n改编角度: 结合Mpillow创始人Jess或物理治疗师的专业视角，展示量身定制背后的匠心与睡眠故事。", "my": "Tried five, six, seven pillows and none of them fit? 🤔\n大多数人以为，只要随便买个贵的枕头就能睡好。\n问题不在您，而在于合不合身。📏\n第一步，我们会根据您的肩膀、颈部和头部尺寸进行测量，无论您仰睡还是侧睡，高度都恰到好处。\n第二步，每个 Mpillow 采用模块化分层设计，部件都可以清洗，需要时只换其中一层就行。\n第三步，我们的 Premium 从 $340 起，包含一次 60 天内的免费重新调整，直到您觉得舒适为止。\n以前您可能换过很多枕头，每天早上醒来脖子依然僵硬。\n现在您可以选择一款真正量身定制的枕头，一觉安稳。😴\n欢迎到我们位于新民的展厅预约量身 👉 www.mpillow.com\n#Mpillow #定制枕头 #颈痛 #睡得更好 #新加坡", "tags": "", "bait": false, "type": "Carousel", "likes": 89, "comments": 7, "er": 2.52, "followers": 3809, "date": "2026-11-18", "url": "https://www.instagram.com/p/Df4MEcFkj3M/", "video": false, "ratio": 0, "score": 2.89, "status": "未处理", "x": 1.0}, {"id": "Degy6iDklhV", "tracker": "Mpillow Dashboard  竞对", "competitor": "uphealthhk", "caption": "👀\n\nCaught you interested?\n\nWhilst self-cracking your neck might feel satisfying, and patients always ask us if they can crack it themselves, here’s why we definitely don’t recommend it ❌\n\n•  Joint hypermobiity - the more you crack your own neck, the easier it becomes to make it crack. Your neck joints can move more than they’re supposed to and can sprain easily in day to day activities \n\n• ⁠Increases muscle tension - your body compensates for excess joint movement by trying to stabilise them, by using your muscles around the neck and shoulders, resulting in even more feeling of tension. \n\n• ⁠The self perpetuating cycle doesn’t stop until you stop overstretching the ligaments that hold the joints in place, like trying to fix an ankle that keeps getting sprained.", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 抓包坏习惯 → 揭秘盲目按摩/掰脖子的危害 → 引出恶性循环\n为什么火: 精准切中长期颈椎酸痛人群“喜欢自己掰脖子”的强共鸣日常习惯\n改编角度: 针对每天醒来脖子僵硬的工程师痛点，拆解“越掰越酸”的根源在于枕头不贴合，推Mpillow量身定制打破恶性循环", "my": "每天早上醒来，脖子是不是又僵硬得动不了？😣\n\n您是不是以为，只要自己动手用力扭一扭、把脖子掰响了，就能把紧绷的肌肉松开？\n\n问题不在您，而在于合不合身。📏\n\n大多数枕头都是一个尺寸适合所有人，但您的脖子不是。\n\n第一个方法，选择根据您的肩膀、颈部和头部尺寸量身定制的 Mpillow。它能贴合您的身形，无论您仰睡还是侧睡，高度都恰到好处。💤\n\n第二个方法，体验我们的模块化分层设计。需要时您可以自己动手调整高度，或者只换其中一层，不必整个枕头重新买。♻️\n\n第三个方法，到我们位于新民的展厅预约量身。每个 Mpillow 都经过精细调整，直到您觉得舒适为止。\n\n您并不孤单，我们很多顾客都是找了好多年才找到我们。\n\n以前您可能试过五个、六个、7个枕头，每天早上醒来脖子依然酸痛僵硬。\n\n换对量身定制的枕头以后，睡眠变得安稳，每天早上起来不再觉得紧绷。😴\n\n欢迎点击主页链接，到我们网站了解详情并预约量身。👉 www.mpillow.com\n\n睡对枕头，一觉安稳。😴\n#Mpillow #定制枕头 #颈痛 #睡得更好 #新加坡", "tags": "", "bait": false, "type": "Carousel", "likes": 54, "comments": 17, "er": 1.86, "followers": 3809, "date": "2026-10-15", "url": "https://www.instagram.com/p/Degy6iDklhV/", "video": false, "ratio": 0, "score": 2.76, "status": "未处理", "x": 1.0}, {"id": "DejaNhFE3gT", "tracker": "Mpillow Dashboard  竞对", "competitor": "tempursg", "caption": "The luxurious Tempur Pro CoolQuilt mattress range features cooling comfort on a plush cushion top which cradles you oh so gently while delivering the support your body needs. It's a mattress that feels so unique and distinctively different that we recommend everyone who comes in to lie down on it at least once!\n\nExperience it at\n📍 1 Nassim Road, 01-03\n🎁 Complimentary pillows, mattress protector and fitted sheet\n\n#coolingmattress #sleeptech #sleepincomfort #bestsleep #madeindenmark", "transcript": "", "brk": "Hook类型: 痛点直击（寻找完美睡眠体验）\n结构: 痛点引入 → 产品特性与体验 → 线下门店引导与赠品\n为什么火: 结合了高端舒适感与限时赠品福利，激发线下试躺兴趣\n改编角度: 针对“买过无数枕头都不合适”的45岁工程师痛点，强调Sin Ming展厅量身定制与免费微调，解决颈椎僵硬问题。", "my": "Woke up with a stiff neck again? 😣\n\nMost pillows are one size fits all, but your neck isn't.\n\nThe problem isn't you. It's the fit. 📏\n\nTried five, six, seven pillows and none of them fit? 🤔\n\nYou're not alone. Many of our customers searched for years before they found us.\n\nEvery Mpillow is measured and fine-tuned until it feels comfortable to you.\n\nMpillow Premium is fully customised to your neck, head and shoulders, starting from $340, with one free readjustment within 60 days.\n\nMpillow Basic is standard fit for occasional neck tension, starting from $170, with a 30-day trial and you can upgrade to Premium anytime.\n\nMbolster is sized to your height with adjustable firmness, starting from $130, and it suits side sleepers.\n\nOur modular layered design means individual parts can be replaced without replacing the whole pillow, and the cover and all parts are 100% washable.\n\nRight pillow, restful night. 😴\n\nGood for your neck, good for your wallet. 👍\n\nWelcome to our showroom at Sin Ming, fitting by appointment.\n\n👉 www.mpillow.com\n\n#Mpillow #定制枕头 #颈痛 #睡得更好 #新加坡", "tags": "coolingmattress, sleeptech, sleepincomfort, bestsleep, madeindenmark", "bait": false, "type": "Carousel", "likes": 19, "comments": 0, "er": 0.41, "followers": 4580, "date": "2026-10-16", "url": "https://www.instagram.com/p/DejaNhFE3gT/", "video": false, "ratio": 0, "score": 0.41, "status": "未处理", "x": 0}, {"id": "DgcnA4ak7sT", "tracker": "Mpillow Dashboard  竞对", "competitor": "tempursg", "caption": "Uncover our treasure trove of Christmas treats which are sure to make your December that much dreamier\n\nExperience Tempur at:\n📍 1 Nassim Road, 01-03\n📍 Tan Boon Liat Building, 08-05\n📍 Suntec City, 02-328\n📍 Plaza Singapura, 05-10\n📍 i12 Katong, 02-07\n📍 IMM, 03-52\n📍 Jurong Point, JP1 02-03\n\n#christmastreats #xmassale #decemberdeals #cozycomfort #bettersleep", "transcript": "", "brk": "Hook类型: 节日氛围/福利诱惑\n结构: 节日限定福利预告 → 体验门店地址列举 → 话题标签引导\n为什么火: 借势圣诞节日节点，集中盘点年末优惠，精准吸引有置办年终好物需求的本地消费者。\n改编角度: 针对新加坡华人，结合Mpillow新山美 showroom预约体验或年末护颈好礼，主打“告别落枕”的实用节日犒赏。", "my": "又一次落枕醒来？😣\n大多数枕头都是一个尺寸适合所有人，但您的脖子不是。\n试过五个、六个、七个枕头，还是没有一个合适？🤔\n您以为换个贵的枕头就能解决，或者随便买个普通的就行。\n问题不在您，而在于合不合身。📏\n我们很多顾客都是找了好多年，才找到我们。\n每个 Mpillow 都经过量身测量和精细调整，直到您觉得舒适为止。\nMpillow Premium 从三百四十元起，为您完全定制颈部、头部和肩膀，并在六十天内提供一次免费调整。\nMpillow Basic 从一百十七元起，适合偶尔出现的颈部紧绷，带有三十天试用期并可升级到高级版。\nMbolster 自定义抱枕从一百三十元起，根据您的身高调整硬度，特别适合侧睡的您。\n以前您买过很多枕头，每天早上脖子酸痛僵硬，一直找不到合适的支撑。\n现在您可以来到我们位于新民的展厅，经过专业测量和精细调整，每天晚上都能安心入睡。\n欢迎到我们位于新民的展厅预约量身，找到真正适合您的那一款。👉 www.mpillow.com\n睡对枕头，一觉安稳。😴\n#Mpillow #定制枕头 #颈痛 #睡得更好 #新加坡", "tags": "christmastreats, xmassale, decemberdeals, cozycomfort, bettersleep", "bait": false, "type": "Carousel", "likes": 8, "comments": 0, "er": 0.17, "followers": 4580, "date": "2026-12-02", "url": "https://www.instagram.com/p/DgcnA4ak7sT/", "video": false, "ratio": 0, "score": 0.17, "status": "未处理", "x": 0}, {"id": "De3IrM7mNuH", "tracker": "Mpillow Dashboard  竞对", "competitor": "dpmmattress", "caption": "We are happy to be part of Spine Health For Life together with Integrative Chiropractic to have a healthier spine \n\n #integrativechiropractic #integrativechiropracticsolutions", "transcript": "", "brk": "Hook类型: 专业背书/权威合作\n结构: 品牌亮相 → 联合知名机构 → 传达健康理念\n为什么火: 借力专业脊椎医疗机构背书，建立品牌专业度与信任感。\n改编角度: 强调Mpillow新加坡制造与专利设计，结合物理治疗师或真实顾客体验进行专业背书。", "my": "Woke up with a stiff neck again? 😣\n大多数枕头都是一个尺寸适合所有人，但您的脖子不是。\n问题不在您，而在于合不合身。📏\n我们很多顾客都是找了好多年，才找到我们。\n每个 Mpillow 都经过量身测量和精细调整，直到您觉得舒适为止。\nMpillow Premium 从 $340 起，完全根据您的颈部、头部和肩膀定制，享有 60 天内一次免费重新调整。\nMpillow Basic 从 $170 起，适合偶尔有颈部紧张的人，享有 30 天试用，并且可以升级到 Premium。\nMbolster 自定义抱枕从 $130 起，根据您的身高定制尺寸，硬度可以调整，非常适合侧睡。\n我们的一位 45 岁顾客买了很多枕头，但都不合适，每次醒来脖子都很酸痛，最后他选择了 Premium。\n以前您可能试过很多方法，但总是找不到合适的支撑。\n现在您可以选择量身定制的模块化枕头，让颈部得到合适的支撑。\n欢迎到我们位于新民的展厅预约量身 👉 www.mpillow.com\n睡对枕头，一觉安稳。😴\n#Mpillow #定制枕头 #颈痛 #睡得更好 #新加坡", "tags": "integrativechiropractic, integrativechiropracticsolutions", "bait": false, "type": "Carousel", "likes": 3, "comments": 0, "er": 0.15, "followers": 1978, "date": "2026-10-24", "url": "https://www.instagram.com/p/De3IrM7mNuH/", "video": false, "ratio": 0, "score": 0.15, "status": "未处理", "x": 3.0}, {"id": "Df_ZQ39hX2O", "tracker": "Mpillow Dashboard  竞对", "competitor": "dpmmattress", "caption": "[TAKASHIMAYA CARDHOLDERS EXCLUSIVE] 🎁 Enjoy Double Bonus Points* with a min. spend of $200 in a single transaction, in-store and online from Thu 19 Nov to Sun 22 Nov 2026! Whether you’re getting a head start on your Christmas gift list or treating yourself, make every purchase count! 🎉 \n\nDiscover all the deals at https://bit.ly/NovDBP2026 👀\n\n💳 Not a Takashimaya Cardholder yet? Here's how to enjoy Double Bonus Points in-store instantly during our promotion: Apply for a Takashimaya Cash Smart Card at Customer Service Centre, Level 3!\n\n[EXTENDED SHOPPING HOURS]\n✨ More time for gift shopping! Enjoy extended shopping hours from 10am to 10pm on Fri 20 Nov and Sat 21 Nov 2026. On other days, our regular store operating hours are from 10am to 9.30pm.\n\n[ONLINE EXCLUSIVE]\n🛍️ Enjoy $25 OFF* with a min. spend of $250 when you shop at takashimaya.com.sg with promo code: DBP25.\n\n*T&Cs apply. Limited redemptions available. Apply promo code at order-level promotion.\n\n#NovDBP2026", "transcript": "", "brk": "Hook类型: 促销限时福利\n结构: 独家优惠说明 → 参与方式与时间 → 线上折扣码\n为什么火: 利用高额积分返利与限时折扣吸引高意向购物人群\n改编角度: 针对Mpillow的新加坡本地受众，推出Sin Ming展厅专属的限时肩颈检测或老客带新福利，强化本地信任感。", "my": "Tried five, six, seven pillows and none of them fit? 🤔\nMost people think finding a good pillow means buying the most expensive one on the shelf.\nThey believe a standard pillow should just work for everyone right out of the box.\nThe problem isn't you, and the solution isn't about buying more random pillows.\nThe problem is that most pillows are made as one size fits all, but your neck isn't.\nHere is how our custom-fitted process actually works for your sleep.\nFirst, we measure your shoulders, neck, and head dimensions at our Sin Ming showroom to match your exact build.\nEvery Mpillow is fine-tuned to your measurements until it feels comfortable to you, whether you sleep on your back or your side.\nYou can choose the Mpillow Premium starting from $340, which includes one free readjustment within 60 days to make sure the fit stays right.\nIf you prefer a standard fit for occasional neck tension, the Mpillow Basic starts from $170 with a 30-day trial and can be upgraded later.\nWe also make the Mbolster starting from $130, sized to your height with adjustable firmness to suit side sleepers.\nMany of our customers searched for years and tried many pillows before they finally found us.\nBefore finding us, they kept waking up with a stiff neck and sore shoulders every single morning.\nOnce they got measured and adjusted properly, they finally started sleeping through the night without waking up in pain.\nVisit our website at www.mpillow.com to book your fitting appointment at our Sin Ming showroom.\nRight pillow, restful night. 😴\n#Mpillow #定制枕头 #颈痛 #睡得更好 #新加坡", "tags": "NovDBP2026", "bait": false, "type": "Image", "likes": 1, "comments": 0, "er": 0.05, "followers": 1978, "date": "2026-11-21", "url": "https://www.instagram.com/p/Df_ZQ39hX2O/", "video": false, "ratio": 0, "score": 0.05, "status": "未处理", "x": 1.0}, {"id": "DevWcEUGXMv", "tracker": "Mpillow Dashboard  竞对", "competitor": "dpmmattress", "caption": "[TAKASHIMAYA CARDHOLDERS EXCLUSIVE] 💳✨ Ready for our October 10% Card Day? \n\nEnjoy an additional 10% OFF* + up to 6% in voucher rebates* when you shop in-store from Thu 22 Oct to Sun 25 Oct 2026!\n\n[EXTENDED SHOPPING HOURS]\n✨We’ve extended our shopping hours so you can shop longer from 10am to 10pm, from Thu 22 Oct to Sun 25 Oct 2026!\n\n💳Not a Takashimaya cardholder yet? Fret not! Here's how to enjoy 10% in-store instantly during our promotion: Apply for a Takashimaya Cash Smart Card at Customer Service Centre, Level 3!\n\n✨ Don’t miss our 33rd Anniversary Lucky Draw for a chance to win attractive prizes, including a pair of round-trip tickets to Tokyo with a 2-night stay, 3,000 bonus points and more! Find out more here: https://bit.ly/33A2026", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 优惠预告 → 专属福利 → 参与方式\n为什么火: 利用限时折扣与高额返利刺激消费冲动\n改编角度: 针对长期颈椎酸痛的45岁工程师群体，主打Sin Ming展厅免费预约测量体验并附带限时定制福利。", "my": "又一次落枕醒来？😣\n大多数枕头都是一个尺寸适合所有人，但您的脖子不是。\n很多人以为，只要花大钱买最贵的枕头，或者把家里各种枕头全换掉，颈部僵硬自然就会好。\n其实问题不在您，而在于合不合身。📏\n第一，您可以选择 Mpillow Basic，标准尺寸适合偶尔有颈部紧张的情况，从 170 美元起，还有 30 天试用期，以后还可以升级到 Premium。\n第二，您可以选择我们的主打款 Mpillow Premium，从 340 美元起，完全根据您的肩膀、颈部和头部尺寸量身定制，并且在 60 天内享有一次免费的精细调整。\n第三，我们的模块化设计让您不需要重新买整个枕头，觉得不舒服时可以只换其中一层，平时所有部件也都可以清洗，对您的脖子好，对钱包也好。👍\n我们很多顾客都是找了好多年，试过五六个枕头都没用，最后才找到我们。\n以前您可能随便买个标准枕头，睡醒脖子酸痛，怎么调整都不对；现在每一个 Mpillow 都经过量身测量和精细调整，直到您觉得舒适为止。\n欢迎到我们位于新民的展厅预约量身 👉 www.mpillow.com\n右枕安眠，一夜好梦。😴\n#Mpillow #定制枕头 #颈痛 #睡得更好 #新加坡", "tags": "", "bait": false, "type": "Carousel", "likes": 1, "comments": 0, "er": 0.05, "followers": 1978, "date": "2026-10-21", "url": "https://www.instagram.com/p/DevWcEUGXMv/", "video": false, "ratio": 0, "score": 0.05, "status": "未处理", "x": 1.0}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://iywctxuyziqfibccauoo.supabase.co';
+const ANON = 'sb_publishable_bkyiBAuNDgzhD-3qHFOJog_0OAuaF_p';
+const STATUSES = ["未处理", "拍摄中", "已处理", "跳过"];
+document.getElementById('updated').textContent = '更新于 2026-12-11 12:05 (GMT+8)';
+const PAGE = 48;
+let shown = PAGE;
+let videoOnly = false;
+let curTab = '全部';
+
+const $ = id => document.getElementById(id);
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+const TRENDS = [];
+DATA.forEach(d => {
+  d.days = d.date ? Math.max(0, Math.floor((Date.now() - new Date(d.date + 'T00:00:00')) / 864e5)) : null;
+  d.horse = d.followers > 0 && d.followers < 50000 && ((d.x || 0) >= 2 || d.score >= 10);
+});
+const PRESETS = [
+  { k: 'px', icon: 'trend', label: '真爆款 ×2+', f: d => (d.x || 0) >= 2 },
+  { k: 'pn', icon: 'star', label: '近7天', f: d => d.days !== null && d.days <= 7 },
+  { k: 'ph', icon: 'zap', label: '黑马', f: d => d.horse },
+  { k: 'pb', icon: 'magnet', label: '引流帖', f: d => d.bait },
+];
+const presetOn = {};
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// filters
+const comps = [...new Set(DATA.map(d => d.competitor))].sort();
+comps.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = '@'+c; $('fComp').appendChild(o); });
+[...new Set(DATA.map(d => d.tracker))].forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; $('fTracker').appendChild(o); });
+
+function matchQ(d) {
+  const q = ($('fSearch').value || '').trim().toLowerCase();
+  return !q || (d.caption + ' ' + (d.tags || '') + ' ' + (d.transcript || '') + ' ' + (d.brk || '') + ' ' + d.competitor).toLowerCase().includes(q);
+}
+
+function basePool() {
+  const t = $('fTracker').value, c = $('fComp').value;
+  return DATA.filter(d => (!t || d.tracker === t) && (!c || d.competitor === c) && (!videoOnly || d.video)
+    && matchQ(d) && PRESETS.every(p => !presetOn[p.k] || p.f(d)));
+}
+
+function filtered() {
+  const s = $('fSort').value;
+  let arr = basePool().filter(d => curTab === '全部' || d.status === curTab);
+  const key = { score:'score', er:'er', comments:'comments', likes:'likes', x:'x' }[s];
+  if (s === 'date') arr.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  else arr.sort((a,b) => (b[key]||0) - (a[key]||0));
+  return arr;
+}
+
+let dragRec = null;
+
+function renderTabs() {
+  const pool = basePool();
+  const counts = { '全部': pool.length };
+  STATUSES.forEach(s => counts[s] = pool.filter(d => d.status === s).length);
+  $('tabs').innerHTML = '';
+  ['全部', ...STATUSES].forEach(name => {
+    const el = document.createElement('div');
+    el.className = 'tab' + (curTab === name ? ' on' : '') + (name !== '全部' ? ' droppable' : '');
+    el.innerHTML = esc(name) + ' <span class="cnt">' + counts[name] + '</span>';
+    el.onclick = () => { curTab = name; shown = PAGE; render(); };
+    if (name !== '全部') {
+      el.ondragover = e => { if (dragRec) { e.preventDefault(); el.classList.add('over'); } };
+      el.ondragleave = () => el.classList.remove('over');
+      el.ondrop = e => {
+        e.preventDefault(); el.classList.remove('over');
+        const d = byRec[dragRec]; dragRec = null;
+        if (d && d.status !== name) setStatus(d, name);
+      };
+    }
+    $('tabs').appendChild(el);
+  });
+}
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target, pid = el.dataset.pid;
+      if (!el.querySelector('iframe')) {
+        const f = document.createElement('iframe');
+        f.src = 'https://www.instagram.com/p/' + pid + '/embed/';
+        f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media';
+        el.appendChild(f);
+      }
+      io.unobserve(el);
+    }
+  });
+}, { rootMargin: '400px' });
+
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' 已移到「' + val + '」', true);
+  } catch (e) {
+    toast('更新失败: ' + e.message + (String(e.message).includes('401') || String(e.message).includes('403') ? ' — 密钥无效?' : ''), false);
+  }
+  render();
+}
+
+function card(d, idx) {
+  const el = document.createElement('div');
+  el.className = 'card' + ((d.x || 0) >= 2 ? ' outlier' : '');
+  el.style.animationDelay = Math.min(idx % PAGE, 14) * 30 + 'ms';
+  el.draggable = true;
+  el.ondragstart = e => {
+    dragRec = d.id;
+    e.dataTransfer.effectAllowed = 'move';
+    el.classList.add('lifting');
+    document.body.classList.add('dragging');
+  };
+  el.ondragend = () => {
+    el.classList.remove('lifting');
+    document.body.classList.remove('dragging');
+    dragRec = null;
+  };
+  const typeIcon = d.video ? 'video' : (d.type === 'Carousel' ? 'layers' : 'image');
+  const days = d.days, horse = d.horse;
+  const ago = days === null ? '' : (days === 0 ? '今天' : days + '天前');
+  const lines = (d.caption || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const hook = lines[0] || '';
+  const tr = (d.transcript && d.transcript !== '(转录失败)' && d.transcript !== '(无口播内容)') ? d.transcript : '';
+  el.innerHTML = `
+    <div class="embed" data-pid="${d.id}"><div class="ph"><svg class="ic"><use href="#i-${typeIcon}"/></svg></div></div>
+    <div class="meta">
+      <div class="row1">
+        <span class="handle" title="拖到上方 tab 即可归类">${I('grip')}</span>
+        <a class="who" href="https://www.instagram.com/${d.competitor}/" target="_blank">@${d.competitor}</a>
+        <span class="badge">${d.type || '-'}</span>
+        ${days !== null && days <= 7 ? '<span class="badge bnew">' + I('star') + '新帖</span>' : ''}
+        ${horse ? '<span class="badge bhorse">' + I('zap') + '黑马</span>' : ''}
+        ${d.bait ? '<span class="badge bbait" title="「留言XX」引流打法 — 评论被引流放大,漏斗设计值得学">' + I('magnet') + '引流</span>' : ''}
+        <span class="date" title="${d.date || ''}">${ago}</span>
+      </div>
+      <div class="nums">
+        <span class="num hot" title="Viral Score">${I('flame')}<b>${d.score}</b></span>
+        ${(d.x || 0) >= 2 ? '<span class="num x" title="是自家平均热度的多少倍">' + I('trend') + '<b>×' + d.x + '</b></span>' : ''}
+        <span class="num er" title="Engagement Rate">${I('pct')}<b>${d.er}%</b></span>
+        <span class="num" title="Likes">${I('heart')}<b>${d.likes > 0 ? fmt(d.likes) : '隐藏'}</b></span>
+        <span class="num" title="Comments">${I('msg')}<b>${fmt(d.comments)}</b></span>
+        <span class="num" title="Followers">${I('users')}<b>${fmt(d.followers)}</b></span>
+      </div>
+      <div class="cap" onclick="this.classList.toggle('open')"></div>
+      ${d.brk ? '<div class="ai" onclick="this.classList.toggle(&quot;open&quot;)"></div>' : ''}
+      ${d.my ? '<div class="mine" onclick="this.classList.toggle(&quot;open&quot;)"></div>' : ''}
+      <div class="srow"><label>状态</label><select class="status btn s${d.status}"></select>
+        <button class="abtn copy" title="复制完整文案">${I('copy')}文案</button>
+        ${tr ? '<button class="abtn mic" title="复制视频口播逐字稿">' + I('mic') + '口播</button>' : ''}
+        ${d.my ? '<button class="abtn minec" title="复制我的改写口播稿(可直接拍)">' + I('mic') + '我的稿</button>' : ''}
+        <button class="abtn brief" title="复制拍摄 Brief(数据+Hook+AI拆解+我的稿+口播稿+文案)">${I('clip')}Brief</button>
+        <a class="abtn" href="${d.url}" target="_blank" title="打开 Instagram 原帖">${I('ext')}</a></div>
+    </div>`;
+  const capEl = el.querySelector('.cap');
+  const restTxt = lines.slice(1).join('\n');
+  capEl.innerHTML = hook ? '<b>' + esc(hook) + '</b>' + (restTxt ? '<br>' + esc(restTxt).replace(/\n/g, '<br>') : '') : '';
+  const aiEl = el.querySelector('.ai');
+  if (aiEl) aiEl.innerHTML = '<b>💡 AI 拆解</b><br>' + esc(d.brk).split(String.fromCharCode(10)).join('<br>');
+  const myEl = el.querySelector('.mine');
+  if (myEl) myEl.innerHTML = '<b>🎬 我的版本(可直接拍)</b><br>' + esc(d.my).split(String.fromCharCode(10)).join('<br>');
+  const sel = el.querySelector('.status');
+  STATUSES.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+  sel.value = d.status;
+  sel.onchange = () => setStatus(d, sel.value);
+  el.querySelector('.copy').onclick = () =>
+    navigator.clipboard.writeText(d.caption || '').then(() => toast('✓ 文案已复制', true));
+  const micBtn = el.querySelector('.mic');
+  if (micBtn) micBtn.onclick = () =>
+    navigator.clipboard.writeText(tr).then(() => toast('✓ 口播稿已复制', true));
+  const mineBtn = el.querySelector('.minec');
+  if (mineBtn) mineBtn.onclick = () =>
+    navigator.clipboard.writeText(d.my).then(() => toast('✓ 我的改写稿已复制', true));
+  el.querySelector('.brief').onclick = () => {
+    const NL = String.fromCharCode(10);
+    const parts = ['🎬 爆款参考 @' + d.competitor + ((d.x || 0) >= 2 ? '(自家平均 ×' + d.x + ')' : ''),
+      '📊 🔥' + d.score + ' | ER ' + d.er + '% | ❤️ ' + (d.likes > 0 ? fmt(d.likes) : '隐藏') +
+      ' | 💬 ' + fmt(d.comments) + ' | 👥 ' + fmt(d.followers) + (ago ? ' | ' + ago : ''),
+      '🔗 ' + d.url, '✍️ Hook: ' + hook];
+    if (d.brk) parts.push('——— AI 拆解 ———', d.brk);
+    if (d.my) parts.push('——— 我的版本(可直接拍)———', d.my);
+    if (tr) parts.push('——— 竞对原口播稿 ———', tr);
+    parts.push('——— 完整文案 ———', d.caption || '');
+    navigator.clipboard.writeText(parts.join(NL)).then(() => toast('✓ Brief 已复制,可直接发给拍摄/剪辑', true));
+  };
+  io.observe(el.querySelector('.embed'));
+  return el;
+}
+
+function render() {
+  renderTabs();
+  const arr = filtered();
+  const grid = $('grid'); grid.innerHTML = '';
+  arr.slice(0, shown).forEach((d, i) => grid.appendChild(card(d, i)));
+  $('empty').style.display = arr.length ? 'none' : '';
+  $('moreWrap').style.display = arr.length > shown ? '' : 'none';
+}
+
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// live status refresh (so weekly-baked page shows current statuses)
+async function refreshStatuses() {
+  applyStatusCache(); render();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    render();
+  } catch (e) {}
+}
+
+['fTracker','fComp','fSort'].forEach(id => $(id).onchange = () => { shown = PAGE; render(); });
+$('fSearch').oninput = () => { shown = PAGE; render(); };
+$('fVideo').onclick = () => { videoOnly = !videoOnly; $('fVideo').classList.toggle('on', videoOnly); shown = PAGE; render(); };
+$('moreBtn').onclick = () => { shown += PAGE; render(); };
+
+// preset quick filters
+$('presets').innerHTML = '<span class="lbl">快筛</span>';
+PRESETS.forEach(p => {
+  const c = document.createElement('span'); c.className = 'chip2';
+  c.innerHTML = I(p.icon) + esc(p.label);
+  c.onclick = () => { presetOn[p.k] = !presetOn[p.k]; c.classList.toggle('on', presetOn[p.k]); shown = PAGE; render(); };
+  $('presets').appendChild(c);
+});
+
+// trending hashtags among outlier posts
+if (TRENDS.length) {
+  $('trends').innerHTML = '<span class="lbl">爆款热词</span>';
+  TRENDS.forEach(([tag, n]) => {
+    const c = document.createElement('span'); c.className = 'chip2';
+    c.textContent = '#' + tag + ' ' + n;
+    c.onclick = () => { $('fSearch').value = $('fSearch').value === tag ? '' : tag; shown = PAGE; render(); };
+    $('trends').appendChild(c);
+  });
+} else { $('trends').style.display = 'none'; }
+
+render();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
